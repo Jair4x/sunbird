@@ -729,6 +729,16 @@ interface ui {
    /// Opens the picture at `url` in Discord's own media viewer. `refused` unless the plugin may
    /// load images from its host, and `not-on-this-platform` on phones.
    open-image: func(url: string) -> result<_, ui-error>;
+   /// Opens the chat of `channel`, a DM's included, in a column at the window's right, which stays
+   /// as the open channel changes. It takes the place of the chat the column had. A toast says so
+   /// when `channel` is a forum or another kind without a chat. Windows x86-64 only.
+   open-side-chat: func(channel: snowflake) -> result<_, ui-error>;
+   /// Opens the side chat that was open when Discord last quit, once Discord shows a channel. It
+   /// does nothing when the person had closed it, or opens another first. Windows x86-64 only.
+   restore-side-chat: func() -> result<_, ui-error>;
+   /// How wide a drag makes the side chat at most, in percent of the window (31 until this is
+   /// called), and whether it slides in and out. Windows x86-64 only.
+   style-side-chat: func(max-width: u8, slides: bool) -> result<_, ui-error>;
    /// Discord's own text for each intl key of `asked` (like
    /// `ROLE_PERMISSIONS_BAN_MEMBERS_DESCRIPTION`) in the language Discord shows, as it is stored,
    /// with any markdown and `{placeholders}`. Discord keeps no English by key, only each caller's,

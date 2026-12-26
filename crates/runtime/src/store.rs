@@ -335,18 +335,48 @@ pub fn channel_guild(files: &Path, channel: u64) -> Option<u64> {
    channel_guild_in(&database(files).ok()?, channel)
 }
 
+/// What Phoenix keeps of a channel.
+#[derive(serde::Deserialize)]
+pub struct Channel {
+   /// Its type as Discord numbers it.
+   #[serde(rename = "type")]
+   pub kind:          u16,
+   /// `None` for a DM, and a group DM nobody named.
+   #[serde(default)]
+   pub name:          Option<String>,
+   /// Who else is in a DM, each id as text or a number.
+   #[serde(default)]
+   recipient_ids:     Vec<serde_json::Value>,
+}
+
+impl Channel {
+   /// Who else is in a DM.
+   #[must_use]
+   pub fn recipients(&self) -> Vec<u64> {
+      self
+         .recipient_ids
+         .iter()
+         .filter_map(|id| {
+            match id {
+               serde_json::Value::String(text) => text.parse().ok(),
+               other => other.as_u64(),
+            }
+         })
+         .collect()
+   }
+}
+
+/// `channel` as Phoenix keeps it.
+#[must_use]
+pub fn channel(files: &Path, channel: u64) -> Option<Channel> {
+   let rows = channel_row(&database(files).ok()?, channel)?;
+   serde_json::from_str(rows.first("v")?.text()?).ok()
+}
+
 /// `channel`'s type as Discord numbers it, from the channel Phoenix keeps.
 #[must_use]
 pub fn channel_type(files: &Path, channel: u64) -> Option<u16> {
-   #[derive(serde::Deserialize)]
-   struct Channel {
-      #[serde(rename = "type")]
-      kind: u16,
-   }
-   let rows = channel_row(&database(files).ok()?, channel)?;
-   serde_json::from_str::<Channel>(rows.first("v")?.text()?)
-      .ok()
-      .map(|channel| channel.kind)
+   self::channel(files, channel).map(|channel| channel.kind)
 }
 
 /// Message `id`, from the `<channel>:<message>` key Phoenix keeps it under.

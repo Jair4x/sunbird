@@ -764,14 +764,19 @@ const OPEN_STIFFNESS: f32 = 1000.0;
 const OPEN_DAMPING: f32 = 48.0;
 const CLOSE_STIFFNESS: f32 = 1200.0;
 const CLOSE_DAMPING: f32 = 80.0;
+#[cfg(all(windows, x86_desktop))]
+const SLIDE_STIFFNESS: f32 = 600.0;
+#[cfg(all(windows, x86_desktop))]
+const SLIDE_DAMPING: f32 = 50.0;
 const SETTLE_POS: f32 = 0.0004;
 const SETTLE_VEL: f32 = 0.01;
 const MAX_TRANSITION_SECS: f32 = 0.45;
 const FALLBACK_TICK: Duration = Duration::from_millis(16);
 
+/// A spring from one value to another, as Discord's own animations are.
 #[derive(Clone, Copy)]
-struct Transition {
-   started:   Instant,
+pub struct Transition {
+   pub started:   Instant,
    from:      f32,
    vel0:      f32,
    target:    f32,
@@ -806,7 +811,21 @@ impl Transition {
       }
    }
 
-   fn sample(&self, now: Instant) -> (f32, f32, bool) {
+   /// The slide of Discord's own side panels.
+   #[cfg(all(windows, x86_desktop))]
+   pub const fn slide(from: f32, vel0: f32, target: f32, now: Instant) -> Self {
+      Self {
+         started: now,
+         from,
+         vel0,
+         target,
+         stiffness: SLIDE_STIFFNESS,
+         damping: SLIDE_DAMPING,
+      }
+   }
+
+   /// The value and velocity at `now`, and whether it has settled.
+   pub fn sample(&self, now: Instant) -> (f32, f32, bool) {
       let t = now.saturating_duration_since(self.started).as_secs_f32();
       if t >= MAX_TRANSITION_SECS {
          return (self.target, 0.0, true);
@@ -2010,10 +2029,14 @@ fn lookup_modal_action(id: u64) -> Option<ModalAction> {
    modal_actions().held.get(&id).map(|(_, action)| action.clone())
 }
 
-/// Whether a panel's card or a slider's thumb is being dragged, or a released
-/// thumb is settling. Both follow the OS pointer between frames, so frames
-/// have to keep coming while one is.
+/// Whether a panel's card, a slider's thumb or the side column's edge is being
+/// dragged, a released thumb is settling, or the column slides. None of them
+/// waits for an event, so frames have to keep coming while one does.
 pub fn drag_live() -> bool {
+   #[cfg(all(windows, x86_desktop))]
+   if crate::side_column::moving() {
+      return true;
+   }
    crate::floating_panels::dragging() || crate::slider::held() || crate::dm_list::dragging()
 }
 

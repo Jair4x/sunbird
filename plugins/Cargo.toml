@@ -73,6 +73,7 @@ members  = [
   "shortcut-screenshare",
   "show-me-your-name",
   "show-timeout-duration",
+  "sidebar-chat",
   "silent-message-toggle",
   "silent-typing",
   "spoiler-mode",

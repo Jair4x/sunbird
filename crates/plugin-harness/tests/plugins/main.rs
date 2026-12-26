@@ -80,6 +80,7 @@ mod session_notifier;
 mod shortcut_screenshare;
 mod show_me_your_name;
 mod show_timeout_duration;
+mod sidebar_chat;
 mod silent_message_toggle;
 mod silent_typing;
 mod spoiler_mode;

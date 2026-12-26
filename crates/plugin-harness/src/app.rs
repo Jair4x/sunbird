@@ -2105,6 +2105,19 @@ impl App {
       RECORDER.show_settings(false);
    }
 
+   /// The channel of the chat the plugin opened in the side column.
+   #[must_use]
+   pub fn side_chat(&self) -> Option<u64> {
+      RECORDER.side_chat()
+   }
+
+   /// The side chat's greatest width in percent of the window, and whether it
+   /// slides, as the plugin set them.
+   #[must_use]
+   pub fn side_chat_style(&self) -> Option<(u8, bool)> {
+      RECORDER.side_chat_style()
+   }
+
    /// The links the plugin opened in the browser.
    #[must_use]
    pub fn opened(&self) -> Vec<String> {

@@ -114,6 +114,10 @@ pub mod server_tooltip;
 #[cfg(desktop_locators)]
 pub mod settings;
 #[cfg(desktop_locators)]
+pub mod side_chat;
+#[cfg(desktop_locators)]
+pub mod side_column;
+#[cfg(desktop_locators)]
 pub mod sounds;
 pub mod spotify;
 pub mod staff;
@@ -884,6 +888,24 @@ pub const LOCATORS: &[Locator] = &[
       name:     "gif send",
       families: DESKTOP,
       run:      |ix| gif_picker::gif_send(ix).and_then(|func| hookable(ix, func)),
+   },
+   #[cfg(desktop_locators)]
+   Locator {
+      name:     "side chat",
+      families: DESKTOP,
+      run:      |ix| {
+         if !matches!(ix.isa, crate::index::Isa::X86_64 { win64: true }) {
+            return Ok("not a Windows x86-64 build".to_owned());
+         }
+         let chat = side_chat::side_chat(ix)?;
+         hookable(ix, chat.create)?;
+         let split = hookable(ix, side_column::main_split(ix)?)?;
+         Ok(format!(
+            "{chat:x?}, {:x?}, park {:#x}, main split {split}",
+            side_chat::main_channel(ix)?,
+            side_chat::park(ix)?,
+         ))
+      },
    },
    #[cfg(desktop_locators)]
    Locator {

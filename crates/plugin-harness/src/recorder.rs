@@ -122,6 +122,10 @@ struct State {
    toasts:   Vec<String>,
    /// The links the plugins opened in the browser.
    opened:   Vec<String>,
+   /// The channel of the chat in the side column.
+   side_chat: Option<u64>,
+   /// The side chat's greatest width in percent, and whether it slides.
+   side_chat_style: Option<(u8, bool)>,
    copied:   Vec<String>,
    /// Text the plugins typed into the message box, oldest first.
    composed: Vec<String>,
@@ -303,6 +307,8 @@ impl Recorder {
             requests: Vec::new(),
             toasts:   Vec::new(),
             opened:   Vec::new(),
+            side_chat: None,
+            side_chat_style: None,
             copied:   Vec::new(),
             composed: Vec::new(),
             draft:    String::new(),
@@ -516,6 +522,14 @@ impl Recorder {
 
    pub fn banners(&self) -> Vec<(String, String)> {
       self.with(|state| state.banners.clone())
+   }
+
+   pub fn side_chat(&self) -> Option<u64> {
+      self.with(|state| state.side_chat)
+   }
+
+   pub fn side_chat_style(&self) -> Option<(u8, bool)> {
+      self.with(|state| state.side_chat_style)
    }
 
    pub fn opened(&self) -> Vec<String> {
@@ -1191,6 +1205,23 @@ impl Platform for Recorder {
    fn open_url(&self, url: &str) -> Result<(), UiRefusal> {
       record(format!("open_url {url:?}"));
       self.with(|state| state.opened.push(url.to_owned()));
+      Ok(())
+   }
+
+   fn open_side_chat(&self, channel: u64) -> Result<(), UiRefusal> {
+      record(format!("open_side_chat {channel}"));
+      self.with(|state| state.side_chat = Some(channel));
+      Ok(())
+   }
+
+   fn restore_side_chat(&self) -> Result<(), UiRefusal> {
+      record("restore_side_chat".to_owned());
+      Ok(())
+   }
+
+   fn style_side_chat(&self, max_width: u8, slides: bool) -> Result<(), UiRefusal> {
+      record(format!("style_side_chat {max_width} {slides}"));
+      self.with(|state| state.side_chat_style = Some((max_width, slides)));
       Ok(())
    }
 

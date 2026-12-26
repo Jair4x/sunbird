@@ -4096,6 +4096,27 @@ impl ui::Host for Guest {
          .map_err(refusal)
    }
 
+   fn open_side_chat(&mut self, channel: u64) -> Result<(), ui::UiError> {
+      crate::platform()
+         .ok_or(ui::UiError::NotOnThisPlatform)?
+         .open_side_chat(channel)
+         .map_err(refusal)
+   }
+
+   fn restore_side_chat(&mut self) -> Result<(), ui::UiError> {
+      crate::platform()
+         .ok_or(ui::UiError::NotOnThisPlatform)?
+         .restore_side_chat()
+         .map_err(refusal)
+   }
+
+   fn style_side_chat(&mut self, max_width: u8, slides: bool) -> Result<(), ui::UiError> {
+      crate::platform()
+         .ok_or(ui::UiError::NotOnThisPlatform)?
+         .style_side_chat(max_width, slides)
+         .map_err(refusal)
+   }
+
    fn open_image(&mut self, url: String) -> Result<(), ui::UiError> {
       // `image` also lets through what is not on the web.
       if !url.starts_with("https://") || !self.plugin.permissions.image(&url) {

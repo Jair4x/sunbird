@@ -125,6 +125,10 @@ mod server_list;
 mod server_tooltip;
 mod settings;
 mod shortcuts;
+#[cfg(all(windows, x86_desktop))]
+mod side_chat;
+#[cfg(all(windows, x86_desktop))]
+mod side_column;
 mod sidebar;
 mod slider;
 mod sound_volume;
@@ -607,6 +611,10 @@ pub fn prepare(home: &Path) -> Result<(), Error> {
    feature("go_live_controls", || stream_source::install(&ix));
    #[cfg(any(x86_desktop, target_os = "macos"))]
    feature("mark_read", || read_state::install(&ix));
+   #[cfg(all(windows, x86_desktop))]
+   feature("side_chat", || side_chat::install(&image, &ix));
+   #[cfg(all(windows, x86_desktop))]
+   feature("side_column", || side_column::install(&image, &ix));
    #[cfg(any(x86_desktop, target_os = "macos"))]
    feature("gpui_actions", || gpui_actions::install(&ix));
    feature("builtin_commands", || builtins::install(&image, &ix));
@@ -1703,6 +1711,21 @@ impl Platform for Desktop {
 
    fn open_url(&self, url: &str) -> Result<(), UiRefusal> {
       open_url(url)
+   }
+
+   #[cfg(all(windows, x86_desktop))]
+   fn open_side_chat(&self, channel: u64) -> Result<(), UiRefusal> {
+      side_chat::open(channel)
+   }
+
+   #[cfg(all(windows, x86_desktop))]
+   fn restore_side_chat(&self) -> Result<(), UiRefusal> {
+      side_chat::restore()
+   }
+
+   #[cfg(all(windows, x86_desktop))]
+   fn style_side_chat(&self, max_width: u8, slides: bool) -> Result<(), UiRefusal> {
+      side_column::style(max_width, slides)
    }
 
    fn discord_texts(&self, asked: &[(String, String)]) -> Vec<String> {

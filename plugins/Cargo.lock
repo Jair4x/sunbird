@@ -710,6 +710,13 @@ dependencies = [
 ]
 
 [[package]]
+name = "sidebar-chat"
+version = "1.0.0"
+dependencies = [
+ "sunbird-sdk",
+]
+
+[[package]]
 name = "silent-message-toggle"
 version = "1.1.1"
 dependencies = [

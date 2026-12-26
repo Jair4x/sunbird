@@ -251,5 +251,10 @@ unsafe fn detour(window: *mut c_void, event: *mut u8, app: *mut c_void) -> (bool
       unsafe { press_modified(window, app, key, shift) };
    }
    crate::double_click::pane::run_queued(window, app.cast());
+   #[cfg(all(windows, x86_desktop))]
+   // SAFETY: this dispatcher's window and app stay live until it returns.
+   unsafe {
+      crate::side_chat::run_queued(window, app);
+   }
    result
 }

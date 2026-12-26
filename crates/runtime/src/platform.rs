@@ -1620,6 +1620,22 @@ pub trait Platform: Sync {
       Err(UiRefusal::NotOnThisPlatform)
    }
 
+   /// Opens `channel`'s chat in a column beside the open one.
+   fn open_side_chat(&self, _channel: u64) -> Result<(), UiRefusal> {
+      Err(UiRefusal::NotOnThisPlatform)
+   }
+
+   /// Opens the side chat that was open when Discord last quit.
+   fn restore_side_chat(&self) -> Result<(), UiRefusal> {
+      Err(UiRefusal::NotOnThisPlatform)
+   }
+
+   /// Bounds the side chat to `max_width` percent of the window, and sets
+   /// whether it slides in and out.
+   fn style_side_chat(&self, _max_width: u8, _slides: bool) -> Result<(), UiRefusal> {
+      Err(UiRefusal::NotOnThisPlatform)
+   }
+
    /// Opens the picture at `url` in the client's media viewer.
    fn open_image(&self, _url: &str) -> Result<(), UiRefusal> {
       Err(UiRefusal::NotOnThisPlatform)

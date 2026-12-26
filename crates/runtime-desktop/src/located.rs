@@ -436,6 +436,21 @@ pub static BUILTIN_SECTIONS: Locator<BuiltinSections> =
    });
 pub static GUILD_AFK: Locator<GuildAfk> =
    Locator::new("call_idle::guild_afk", |ix| call_idle::guild_afk(ix));
+#[cfg(all(windows, x86_desktop))]
+pub static SIDE_CHAT: Locator<locate::side_chat::SideChat> =
+   Locator::new("side_chat::side_chat", |ix| locate::side_chat::side_chat(ix));
+#[cfg(all(windows, x86_desktop))]
+pub static PARK: Locator<usize> =
+   Locator::new("side_chat::park", |ix| locate::side_chat::park(ix));
+#[cfg(all(windows, x86_desktop))]
+pub static MAIN_CHANNEL: Locator<locate::side_chat::MainChannel> =
+   Locator::new("side_chat::main_channel", |ix| {
+      locate::side_chat::main_channel(ix)
+   });
+#[cfg(all(windows, x86_desktop))]
+pub static MAIN_SPLIT: Locator<usize> = Locator::new("side_column::main_split", |ix| {
+   locate::side_column::main_split(ix)
+});
 pub static VIEWS: Locator<Views> = Locator::new("views::views", |ix| views::views(ix));
 pub static DELETE_COMMAND: Locator<DeleteCommand> =
    Locator::new("chat::delete_command", |ix| chat::delete_command(ix));
